@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#020617;
+overflow:hidden;
+color:#00ffff;
+height:100vh;
+}
+
+/* LOADING */
+
+#loading{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#000814;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+z-index:9999;
+}
+
+.loader-circle{
+width:180px;
+height:180px;
+border:5px solid rgba(0,255,255,.2);
+border-top:5px solid cyan;
+border-radius:50%;
+animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+100%{transform:rotate(360deg);}
+}
+
+.loading-text{
+margin-top:30px;
+font-size:22px;
+letter-spacing:3px;
+animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+50%{opacity:.4;}
+}
+
+.progress{
+width:80%;
+max-width:400px;
+height:15px;
+background:#111;
+border-radius:20px;
+overflow:hidden;
+margin-top:20px;
+}
+
+.progress-bar{
+height:100%;
+width:0%;
+background:cyan;
+box-shadow:0 0 20px cyan;
+transition:.2s;
+}
+
+/* PARTICLES */
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+/* MAIN */
+
+#main{
+display:none;
+height:100vh;
+padding:20px;
+}
+
+.top{
+text-align:center;
+margin-top:15px;
+}
+
+#clock{
+font-size:35px;
+font-weight:bold;
+text-shadow:0 0 15px cyan;
+}
+
+.title{
+font-size:18px;
+margin-top:10px;
+letter-spacing:5px;
+}
+
+.jarvis-core{
+width:220px;
+height:220px;
+margin:30px auto;
+border-radius:50%;
+border:4px solid cyan;
+display:flex;
+justify-content:center;
+align-items:center;
+animation:rotate 10s linear infinite;
+box-shadow:0 0 50px cyan;
+}
+
+@keyframes rotate{
+100%{transform:rotate(360deg);}
+}
+
+.mic{
+font-size:70px;
+animation:pulseMic 2s infinite;
+}
+
+@keyframes pulseMic{
+50%{
+transform:scale(1.2);
+}
+}
+
+.chat{
+height:220px;
+overflow-y:auto;
+background:rgba(0,255,255,.08);
+border:1px solid cyan;
+border-radius:15px;
+padding:10px;
+}
+
+.msg{
+margin:10px 0;
+}
+
+.input-area{
+display:flex;
+margin-top:15px;
+gap:10px;
+}
+
+input{
+flex:1;
+padding:15px;
+background:#001b2e;
+border:none;
+color:white;
+border-radius:10px;
+}
+
+button{
+padding:15px;
+background:cyan;
+border:none;
+border-radius:10px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.footer{
+text-align:center;
+margin-top:10px;
+font-size:12px;
+opacity:.7;
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div id="loading">
+<div class="loader-circle"></div>
+<div class="loading-text" id="loadText">
+INICIALIZANDO JARVIS...
+</div>
+
+<div class="progress">
+<div class="progress-bar" id="bar"></div>
+</div>
+</div>
+
+<div id="main">
+
+<div class="top">
+<div id="clock">00:00:00</div>
+<div class="title">JARVIS AI</div>
+</div>
+
+<div class="jarvis-core">
+<div class="mic">🎤</div>
+</div>
+
+<div class="chat" id="chat">
+<div class="msg">
+🤖 JARVIS: Sistema online. Como posso ajudar?
+</div>
+</div>
+
+<div class="input-area">
+<input id="userInput" placeholder="Digite um comando...">
+<button onclick="sendMessage()">Enviar</button>
+</div>
+
+<div class="footer">
+JARVIS AI • Mobile Edition
+</div>
+
+</div>
+
+<script>
+
+/* LOADING */
+
+let p=0;
+let bar=document.getElementById("bar");
+let text=document.getElementById("loadText");
+
+let loading=setInterval(()=>{
+
+p++;
+
+bar.style.width=p+"%";
+
+if(p==25)
+text.innerHTML="CONECTANDO SISTEMAS...";
+
+if(p==50)
+text.innerHTML="CARREGANDO IA...";
+
+if(p==75)
+text.innerHTML="VERIFICANDO MÓDULOS...";
+
+if(p>=100){
+clearInterval(loading);
+
+document.getElementById("loading").style.display="none";
+document.getElementById("main").style.display="block";
+
+speak("Bem vindo comandante");
+}
+
+},40);
+
+/* CLOCK */
+
+setInterval(()=>{
+let d=new Date();
+
+let h=String(d.getHours()).padStart(2,"0");
+let m=String(d.getMinutes()).padStart(2,"0");
+let s=String(d.getSeconds()).padStart(2,"0");
+
+clock.innerHTML=`${h}:${m}:${s}`;
+
+},1000);
+
+/* CHAT */
+
+function sendMessage(){
+
+let input=document.getElementById("userInput");
+
+if(input.value=="") return;
+
+let chat=document.getElementById("chat");
+
+chat.innerHTML+=`
+<div class="msg">
+🧑 ${input.value}
+</div>
+`;
+
+let resposta="Ainda estou em desenvolvimento.";
+
+let txt=input.value.toLowerCase();
+
+if(txt.includes("oi"))
+resposta="Olá comandante.";
+
+if(txt.includes("hora"))
+resposta="Agora são " + clock.innerText;
+
+if(txt.includes("quem é você"))
+resposta="Eu sou o JARVIS AI.";
+
+chat.innerHTML+=`
+<div class="msg">
+🤖 ${resposta}
+</div>
+`;
+
+chat.scrollTop=chat.scrollHeight;
+
+speak(resposta);
+
+input.value="";
+}
+
+/* VOZ */
+
+function speak(text){
+
+let speech=new SpeechSynthesisUtterance(text);
+
+speech.lang="pt-BR";
+
+speechSynthesis.speak(speech);
+
+}
+
+/* PARTICLES */
+
+const canvas=document.getElementById("particles");
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+for(let i=0;i<120;i++){
+particles.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+r:Math.random()*2,
+dx:(Math.random()-0.5),
+dy:(Math.random()-0.5)
+});
+}
+
+function animate(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="cyan";
+
+particles.forEach(p=>{
+
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fill();
+
+p.x+=p.dx;
+p.y+=p.dy;
+
+if(p.x<0||p.x>canvas.width)p.dx*=-1;
+if(p.y<0||p.y>canvas.height)p.dy*=-1;
+
+});
+
+requestAnimationFrame(animate);
+
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
